@@ -1,90 +1,252 @@
-package pokemonJODIDO;
-
+package Pokeclash;
+//la pantalla de inicio obvio 
 import java.util.Scanner;
+import java.io.*;
 
 public class Main {
+	
 
-	public static void main(String[] args) {
-		Scanner sc = new Scanner(System.in);
-		Jugador jugador = new Jugador("Entrenador", 5);
-		int opcion = 0;
+    static Scanner sc = new Scanner(System.in);
 
-		while (opcion != 6) {
-			System.out.println("\n==============================");
-			System.out.println("          MIERDAMON");
-			System.out.println("==============================");
-			System.out.println("1. Capturar pokemons");
-			System.out.println("2. Ver pokedex");
-			System.out.println("3. Buscar pokemons");
-			System.out.println("4. Armar equipo");
-			System.out.println("5. Duelo");
-			System.out.println("6. Salir");
-			System.out.print("Opcion: ");
+    // variables para los jugadores
+    static String jugador1;
+    static String jugador2;
+    static Jugador datosJugador1;
+    static Jugador datosJugador2;
 
-			if (!sc.hasNextInt()) {
-				System.out.println("Pon un numero.");
-				sc.next();
-				continue;
-			}
-			opcion = sc.nextInt();
-			sc.nextLine();
+    // variable para el turno actual
+    static int turno = 1;
 
-			switch (opcion) {
-				case 1:
-					// Aqui va lo de captura
-					System.out.println("Falta conectar captura.");
-					break;
+    // nombre del archivo para guardar la partida
+    static final String ARCHIVO = "pokeclash_save.dat";
 
-				case 2:
-					verPokedex(jugador);
-					break;
 
-				case 3:
-					if (jugador.getPokedex().criaturasAtrapadas.isEmpty()) {
-						System.out.println("No hay criaturas atrapadas.");
-						break;
-					}
-					System.out.print("Nombre o tipo: ");
-					String buscar = sc.nextLine().trim().toLowerCase();
-					boolean hay = false;
+    public static void main(String[] args) {
 
-					for (int i = 0; i < jugador.getPokedex().criaturasAtrapadas.size(); i++) {
-						Criatura c = jugador.getPokedex().criaturasAtrapadas.get(i);
-						if (c.getNombre().toLowerCase().contains(buscar) || c.getTipo().toLowerCase().contains(buscar)) {
-							System.out.println("- " + c.getNombre() + " | " + c.getTipo() + " | Nv: " + c.getNivel());
-							hay = true;
-						}
-					}
-					if (!hay) {
-						System.out.println("No se encontro nada.");
-					}
-					break;
+        int opcion = 0;
+        do {
+    //esto sale al iniciar el juego ok
+            System.out.println("\n");
+            System.out.println("  ==========================================");
+            System.out.println("  ||                                      ||");
+            System.out.println("  ||          P O K E C L A S H           ||");
+            System.out.println("  ||                                      ||");
+            System.out.println("  ||       >>> RETRO BATTLE GAME <<<      ||");
+            System.out.println("  ||                                      ||");
+            System.out.println("  ==========================================");
+            System.out.println();
+            System.out.println("             [1] NUEVA PARTIDA");
+            System.out.println("             [2] CONTINUAR");
+            System.out.println("             [3] SALIR");
+            System.out.println();
+            System.out.println("  ==========================================");
 
-				case 4:
-					menuEquipo(jugador, sc);
-					break;
+            System.out.print("  Selecciona una opcion: ");
 
-				case 5:
-					if (jugador.getEquipo().estaVacio()) {
-						System.out.println("No tienes criaturas en tu equipo.");
-					} else {
-						// Aqui va el duelo
-						System.out.println("Falta conectar duelo (" + jugador.getEquipo().getOcupados() + "/3).");
-					}
-					break;
+            opcion = sc.nextInt();
+            sc.nextLine();
 
-				case 6:
-					System.out.println("Saliendo...");
-					break;
 
-				default:
-					System.out.println("Opcion no valida.");
-					break;
-			}
-		}
+            switch (opcion) {
 
-		sc.close();
-	}
+                case 1:
+                    // Reinicia el progreso anterior
+                    File archivo = new File(ARCHIVO);
+
+                    if (archivo.exists()) {
+                        archivo.delete();
+                    }
+
+                    turno = 1;
+
+                    System.out.println("\n");
+                    System.out.println("  ==========================================");
+                    System.out.println("             NUEVA PARTIDA");
+                    System.out.println("  ==========================================");
+
+                    // Registro de jugadores, osea se colocan su nickname
+                    System.out.print("\n  Nickname del jugador 1: ");
+                    jugador1 = sc.nextLine();
+
+                    System.out.print("  Nickname del jugador 2: ");
+                    jugador2 = sc.nextLine();
+
+                    System.out.println("\n  ==========================================");
+                    System.out.println("             JUGADORES REGISTRADOS");
+                    System.out.println("  ==========================================");
+                    System.out.println("       PLAYER 1: " + jugador1);
+                    System.out.println("       PLAYER 2: " + jugador2);
+                    System.out.println("  ==========================================");
+
+                    datosJugador1 = new Jugador(jugador1, 5);
+                    datosJugador2 = new Jugador(jugador2, 5);
+                    menuJuego();
+
+                    break;
+
+                case 2:
+                    System.out.println("\n  La carga de partidas aun no esta conectada.");
+
+                    break;
+
+
+                default:
+
+                    System.out.println("\n  Opcion no valida.");
+            }
+                    System.out.println("       GRACIAS POR JUGAR POKECLASH!");
+                    System.out.println("  ==========================================");
+
+                    break;
+
+        } while (opcion != 3);
+
+    }
+
+
+    public static void menuJuego() {
+
+        int opcion = 0;
+
+        do {
+
+            System.out.println("\n");
+            System.out.println("  ==========================================");
+            System.out.println("             P O K E C L A S H");
+            System.out.println("  ==========================================");
+
+            // Mostrar jugador del turno actual
+            if (turno == 1) {
+                System.out.println("          TURNO DE: " + jugador1);
+            } else {
+                System.out.println("          TURNO DE: " + jugador2);
+            }
+
+            System.out.println("  ------------------------------------------");
+            System.out.println("  [1] Capturar Pokemon");
+            System.out.println("  [2] Ver Pokedex");
+            System.out.println("  [3] Buscar Pokemon");
+            System.out.println("  [4] Armar equipo");
+            System.out.println("  [5] Duelo");
+            System.out.println("  [6] Volver al inicio");
+            System.out.println("  ==========================================");
+
+            System.out.print("  Selecciona una opcion: ");
+
+            if (!sc.hasNextInt()) {
+                System.out.println("Pon un numero.");
+                sc.next();
+                continue;
+            }
+            opcion = sc.nextInt();
+            sc.nextLine();
+
+            Jugador jugadorActual = turno == 1 ? datosJugador1 : datosJugador2;
+
+            switch (opcion) {
+
+                case 1:
+
+                    System.out.println("Falta conectar captura.");
+
+                    break;
+
+
+                case 2:
+
+                    verPokedex(jugadorActual);
+
+                    break;
+
+
+                case 3:
+
+                    if (jugadorActual.getPokedex().criaturasAtrapadas.isEmpty()) {
+                        System.out.println("No hay criaturas atrapadas.");
+                        break;
+                    }
+                    System.out.print("Nombre o tipo: ");
+                    String buscar = sc.nextLine().trim().toLowerCase();
+                    boolean encontrada = false;
+
+                    for (Criatura criatura : jugadorActual.getPokedex().criaturasAtrapadas) {
+                        if (criatura.getNombre().toLowerCase().contains(buscar)
+                                || criatura.getTipo().toLowerCase().contains(buscar)) {
+                            System.out.println("- " + criatura.getNombre() + " | " + criatura.getTipo()
+                                    + " | Nv: " + criatura.getNivel());
+                            encontrada = true;
+                        }
+                    }
+                    if (!encontrada) {
+                        System.out.println("No se encontro nada.");
+                    }
+
+                    break;
+
+
+                case 4:
+
+                    menuEquipo(jugadorActual, sc);
+
+                    break;
+
+
+                case 5:
+
+                    if (jugadorActual.getEquipo().estaVacio()) {
+                        System.out.println("No tienes criaturas en tu equipo.");
+                    } else {
+                        System.out.println("Falta conectar duelo ("
+                                + jugadorActual.getEquipo().getOcupados() + "/3).");
+                    }
+
+                    break;
+
+
+                case 6:
+
+                    System.out.println("\n  Volviendo al inicio.");
+                    break;
+
+
+                default:
+
+                    System.out.println("\n  Opcion no valida.");
+
+            }
+
+            if (opcion >= 1 && opcion <= 5) {
+                cambiarTurno();
+            }
+
+        } while (opcion != 6);
+
+    }
+
+    // cambio de turno entre jugadores
+
+    public static void cambiarTurno() {
+
+        if (turno == 1) {
+            turno = 2;
+
+            System.out.println("\n");
+            System.out.println("  ==========================================");
+            System.out.println("              CAMBIO DE TURNO!");
+            System.out.println("          AHORA JUEGA: " + jugador2);
+            System.out.println("  ==========================================");
+
+        } else {
+            turno = 1;
+
+            System.out.println("\n");
+            System.out.println("  ==========================================");
+            System.out.println("              CAMBIO DE TURNO!");
+            System.out.println("          AHORA JUEGA: " + jugador1);
+            System.out.println("  ==========================================");
+        }
+
+    }
 
 	private static void verPokedex(Jugador jugador) {
 		if (jugador.getPokedex().criaturasAtrapadas.isEmpty()) {

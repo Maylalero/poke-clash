@@ -1,5 +1,5 @@
-package pokemonJODIDO;
-
+package Pokeclash;
+//esto lo hizo leslie son los equipos de las criaturas que se pueden capturar y entrenar
 public class Equipo {
 	private Criatura[] miembros;
 	private int ocupados;

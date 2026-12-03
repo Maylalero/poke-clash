@@ -1,5 +1,5 @@
-package pokemonJODIDO;
-
+package Pokeclash;
+//glep aqui van las criaturas que se pueden capturar y entrenar
 public class Criatura {
 	private String nombre;
 	private String tipo;

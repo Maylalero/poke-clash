@@ -1,7 +1,7 @@
-package pokemonJODIDO;
-
+package Pokeclash;
+//glep 
 import java.util.Random;
-
+//son las pokebolas que se usan para capturar criaturas salvajes
 public class Ball {
 	private boolean captura = false;
 	private double probabilidad = 1;

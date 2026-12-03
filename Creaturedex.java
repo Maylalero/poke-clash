@@ -1,5 +1,5 @@
-package pokemonJODIDO;
-
+package Pokeclash;
+//glep?
 import java.util.ArrayList;
 import java.util.List;
 

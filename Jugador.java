@@ -1,5 +1,5 @@
-package pokemonJODIDO;
-
+package Pokeclash;
+//glep no entendi que hace esta clase pero creo que es para el jugador que va a capturar criaturas y entrenarlas
 import java.util.ArrayList;
 import java.util.List;
 
