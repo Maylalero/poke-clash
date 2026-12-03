@@ -85,6 +85,22 @@ public abstract class Criatura {
 	public void setExp(int exp) {
 		this.exp = exp;
 	}
+
+	public int getVelocidad() {
+		return velocidad;
+	}
+	
+	public void setVelocidad(int velocidad) {
+		this.velocidad = velocidad;
+	}
+	
+	public int getDefensa() {
+		return defensa;
+	}
+	
+	public void setDefensa(int defensa) {
+		this.defensa = defensa;
+	}
 	
 	//===========================================================
 
