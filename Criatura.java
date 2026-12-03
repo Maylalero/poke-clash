@@ -1,18 +1,41 @@
-package Pokeclash;
-//glep aqui van las criaturas que se pueden capturar y entrenar
-public class Criatura {
-	private String nombre;
-	private String tipo;
-	private int nivel;
-	private int ptsVida;
-	private int ataque;
+package pokeclash;
+
+public abstract class Criatura {
+	protected int numCreaturedex;
+	protected String nombre;
+	protected String tipo;
+	protected int nivel;
+	protected int ptsVida;
+	protected int ataque;
+	protected int exp;
+	protected int velocidad;
+	protected int defensa;
 	
-	public Criatura(String nombre, String tipo, int nivel, int ptsVida, int ataque) {
+	public Criatura(String nombre, String tipo, int nivel, int ptsVida, int ataque, int exp, int velocidad, int defensa) {
 		this.nombre = nombre;
 		this.tipo = tipo;
 		this.nivel = nivel;
 		this.ptsVida = ptsVida;
 		this.ataque = ataque;
+		this.exp = exp;
+		this.velocidad = velocidad;
+		this.defensa = defensa;
+	}
+
+	public Criatura() {
+		
+	}
+	
+	
+	
+	//================================
+	
+	public int getNumCreaturedex() {
+		return numCreaturedex;
+	}
+
+	public void setNumCreaturedex(int numCreaturedex) {
+		this.numCreaturedex = numCreaturedex;
 	}
 
 	public String getNombre() {
@@ -55,6 +78,22 @@ public class Criatura {
 		this.ataque = ataque;
 	}
 	
+	public int getExp() {
+		return exp;
+	}
+	
+	public void setExp(int exp) {
+		this.exp = exp;
+	}
+	
+	//===========================================================
+
+
+	protected abstract void atacarPlacaje();
+	protected abstract void araniazo();
+	protected abstract void atacarMordizco();
+	
+	protected abstract void subirNivel();
 	
 	
 	
