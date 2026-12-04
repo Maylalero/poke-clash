@@ -13,14 +13,19 @@ public class Captura {
     }
 
     public void iniciar() {
-        if (jugador.getmochila().isEmpty()) {
+        if (jugador.getCantidadBolas() <= 0) {
             System.out.println("No te quedan bolas en la mochila.");
             return;
         }
 
         Criatura salvaje = generarCriaturaSalvaje();
-        Ball bola = jugador.getmochila().get(0);
-        int porcentaje = (int) Math.round(bola.chancePorcentaje(salvaje) * 100);
+        Ball bolita = obtenerPrimeraBola();
+        int porcentaje;
+        if(bolita != null) {
+        	porcentaje = (int) Math.round(bolita.chancePorcentaje(salvaje) * 100);
+        } else {
+        	porcentaje = 50;
+        }
 
         System.out.println("\n==========================================");
         System.out.println("       ¡APARECIO UNA CRIATURA SALVAJE!");
@@ -30,27 +35,38 @@ public class Captura {
         System.out.println("  Nivel  : " + salvaje.getNivel());
         System.out.println("  HP     : " + salvaje.getPtsVida());
         System.out.println("  Ataque : " + salvaje.getAtaque());
-        System.out.println("  Bolas disponibles: " + jugador.getmochila().size() + " (Prob. aprox: " + porcentaje + "%)");
+        System.out.println("  Bolas disponibles: " + jugador.getCantidadBolas() + " (Prob. aprox: " + porcentaje + "%)");
         System.out.println("  [1] Lanzar Ball");
         System.out.println("  [2] Huir");
-        System.out.print("  Elige una opcion: ");
-
-        if (!sc.hasNextInt()) {
-            System.out.println("Pon un numero.");
-            sc.next();
-            return;
+        
+        boolean salir = false;
+        
+        while(salir == false) {
+        	System.out.print("  Elige una opcion: ");
+        	
+        	if (!sc.hasNextInt()) {
+        		System.out.println("Pon un numero.");
+        		sc.next();
+        		continue;
+        	}
+        	salir = true;
+        	
         }
-
         int decision = sc.nextInt();
         sc.nextLine();
+
 
         if (decision != 1) {
             System.out.println("Te alejaste sin gastar bolas.");
             return;
         }
 
-        Ball bolaUsada = jugador.getmochila().remove(0);
-        System.out.println("¡Lanzaste una Ball!");
+        Ball bolaUsada = consumirUnaBola();
+        if (bolaUsada == null) {
+            System.out.println("No te quedan bolas en la mochila.");
+            return;
+        }
+        System.out.println("¡Lanzaste una bola!");
 
         boolean exito = bolaUsada.intentoCaptura(salvaje, jugador.getPokedex());
         if (exito) {
@@ -62,8 +78,10 @@ public class Captura {
                 boolean esNo = false;
             	
             	while(!esSi && !esNo) {
+            		
 	                System.out.print("¿Quieres agregarlo a tu equipo ahora? (s/n): ");
 	                respuesta = sc.nextLine().trim().toLowerCase();
+
 	                
 	                esSi = "s".equals(respuesta) || "si".equals(respuesta) || "sí".equals(respuesta);
                     esNo = "n".equals(respuesta) || "no".equals(respuesta);
@@ -85,9 +103,56 @@ public class Captura {
             System.out.println("¡Oh no! " + salvaje.getNombre() + " se libero de la Ball.");
         }
 
-        System.out.println("Bolas restantes: " + jugador.getmochila().size());
+        System.out.println("Bolas restantes: " + jugador.getCantidadBolas());
     }
 
+    private Ball obtenerPrimeraBola() {
+        Ball[] bolas = jugador.getMochila();
+        if (bolas == null) {
+            return null;
+        }
+        for (int i = 0; i < bolas.length; i++) {
+            if (bolas[i] != null) {
+                return bolas[i];
+            }
+        }
+        return null;
+    }
+    
+    private Ball consumirUnaBola() {
+        Ball[] actual = jugador.getMochila();
+        int total = jugador.getCantidadBolas();
+        if (actual == null || total <= 0) {
+            return null;
+        }
+
+        Ball usada = null;
+        int indiceUsado = -1;
+        for (int i = 0; i < actual.length; i++) {
+            if (actual[i] != null) {
+                usada = actual[i];
+                indiceUsado = i;
+                break;
+            }
+        }
+
+        if (indiceUsado == -1) {
+            return null;
+        }
+
+        Ball[] nuevaMochila = new Ball[Math.max(0, total - 1)];
+        int pos = 0;
+        for (int i = 0; i < actual.length; i++) {
+            if (i != indiceUsado && actual[i] != null && pos < nuevaMochila.length) {
+                nuevaMochila[pos] = actual[i];
+                pos++;
+            }
+        }
+
+        jugador.setMochila(nuevaMochila);
+        return usada;
+    }
+    
     private Criatura generarCriaturaSalvaje() {
         int especie = (int) (Math.random() * 4);
         Criatura criatura;
