@@ -10,36 +10,8 @@ public class Combate {
     private Scanner sc;
     private Random random;
 
-
-    private static final String[] NOMBRES_ATAQUES = {
-        "Placaje", "Araniazo", "Mordisco",                              
-        "Punio Fuego", "Lanzallamas", "Dia Soleado", "Ascuas",           
-        "Hidro Bomba", "Burbuja", "Pistola Agua",                     
-        "Drenaje", "Tormenta de Hojas", "Somnifero",                     
-        "Trueno", "Impactrueno", "Alto Voltaje"                          
-    };
-
-    private static final String[] TIPOS_ATAQUES = {
-        "Normal", "Normal", "Normal",
-        "Fuego", "Fuego", "Fuego", "Fuego",
-        "Agua", "Agua", "Agua",
-        "Planta", "Planta", "Planta",
-        "Electrico", "Electrico", "Electrico"
-    };
-
-    private static final int[] PODER_ATAQUES = {
-        20, 22, 28,
-        35, 45, 0, 25,
-        42, 22, 28,
-        28, 42, 0,
-        45, 30, 38
-    };
-
-    private static final int[] ATAQUES_PONITA = {0, 1, 2, 3, 4, 5, 6};
-    private static final int[] ATAQUES_LARPRAS = {0, 1, 2, 7, 8, 9};
-    private static final int[] ATAQUES_LEEFEON = {0, 1, 2, 10, 11, 12};
-    private static final int[] ATAQUES_PIKAAAA = {0, 1, 2, 13, 14, 15};
-    private static final int[] ATAQUES_BASE = {0, 1, 2};
+    private int[] pocionesInstantaneas = {2, 2};
+    private int[] caramelosExp = {2, 2};
 
     public Combate(Jugador jugador1, Jugador jugador2, Scanner sc) {
         this.jugador1 = jugador1;
@@ -57,9 +29,8 @@ public class Combate {
             return;
         }
 
-        int pos1 = buscarSiguienteViva(eq1);
-        int pos2 = buscarSiguienteViva(eq2);
-
+        int pos1 = buscarSiguienteViva(eq1, -1);
+        int pos2 = buscarSiguienteViva(eq2, -1);
         if (pos1 == -1 || pos2 == -1) {
             System.out.println("No hay criaturas con vida disponible para combatir.");
             return;
@@ -67,10 +38,8 @@ public class Combate {
 
         Criatura actual1 = eq1.obtenerCriatura(pos1);
         Criatura actual2 = eq2.obtenerCriatura(pos2);
-
-
-        int[] ataques1 = sortearTresAtaques(obtenerRepertorio(actual1));
-        int[] ataques2 = sortearTresAtaques(obtenerRepertorio(actual2));
+        int[] ataques1 = sortearTresAtaques(actual1);
+        int[] ataques2 = sortearTresAtaques(actual2);
 
         System.out.println("\n==========================================");
         System.out.println("          ¡COMIENZA EL COMBATE!");
@@ -78,219 +47,310 @@ public class Combate {
         System.out.println("==========================================");
 
         int turno = 1;
+        Jugador ganadorRendicion = null;
 
-        while (actual1 != null && actual2 != null) {
+        while (actual1 != null && actual2 != null && ganadorRendicion == null) {
             System.out.println("\n--- TURNO " + turno + " ---");
             mostrarEstado(jugador1, actual1, jugador2, actual2);
 
-            int elegido1 = pedirAtaque(jugador1, actual1, ataques1);
-            int elegido2 = pedirAtaque(jugador2, actual2, ataques2);
-
- 
-            if (actual1.velocidad >= actual2.velocidad) {
-                actual2 = procesarTurnoGolpe(jugador1, actual1, elegido1, jugador2, actual2, eq2);
-                if (actual1 != null && actual2 != null) {
-                    actual1 = procesarTurnoGolpe(jugador2, actual2, elegido2, jugador1, actual1, eq1);
-                }
-            } else {
-                actual1 = procesarTurnoGolpe(jugador2, actual2, elegido2, jugador1, actual1, eq1);
-                if (actual1 != null && actual2 != null) {
-                    actual2 = procesarTurnoGolpe(jugador1, actual1, elegido1, jugador2, actual2, eq2);
-                }
+            int acc1 = pedirAccionPrincipal(jugador1, actual1);
+            if (acc1 == 4) {
+                ganadorRendicion = jugador2;
+                System.out.println("\n  ¡" + jugador1.getNickname() + " se ha rendido!");
+                break;
             }
 
-
-            if (actual1 != null && ataques1 == null) {
-                ataques1 = sortearTresAtaques(obtenerRepertorio(actual1));
+            int acc2 = pedirAccionPrincipal(jugador2, actual2);
+            if (acc2 == 4) {
+                ganadorRendicion = jugador1;
+                System.out.println("\n  ¡" + jugador2.getNickname() + " se ha rendido!");
+                break;
             }
-            if (actual2 != null && ataques2 == null) {
-                ataques2 = sortearTresAtaques(obtenerRepertorio(actual2));
+
+            int mov1 = -1;
+            int mov2 = -1;
+
+            if (acc1 == 2) {
+                Criatura n1 = cambiarPokemonCombate(jugador1, eq1, actual1);
+                if (n1 != actual1) {
+                    actual1 = n1;
+                    ataques1 = sortearTresAtaques(actual1);
+                }
+            } else if (acc1 == 3) {
+                actual1 = usarMochilaCombate(0, jugador1, actual1, eq1);
+            } else if (acc1 == 1) {
+                mov1 = pedirAtaque(jugador1, actual1, ataques1);
+            }
+
+            if (actual1 == null || actual2 == null) break;
+
+            if (acc2 == 2) {
+                Criatura n2 = cambiarPokemonCombate(jugador2, eq2, actual2);
+                if (n2 != actual2) {
+                    actual2 = n2;
+                    ataques2 = sortearTresAtaques(actual2);
+                }
+            } else if (acc2 == 3) {
+                actual2 = usarMochilaCombate(1, jugador2, actual2, eq2);
+            } else if (acc2 == 1) {
+                mov2 = pedirAtaque(jugador2, actual2, ataques2);
+            }
+
+            if (actual1 == null || actual2 == null) break;
+
+            if (acc1 == 1 && acc2 == 1) {
+                Criatura rivalAntes1 = actual2;
+                Criatura rivalAntes2 = actual1;
+                if (actual1.velocidad >= actual2.velocidad) {
+                    actual2 = procesarTurnoGolpe(jugador1, actual1, mov1, jugador2, actual2, eq2);
+                    if (actual2 != null && actual2 != rivalAntes1) ataques2 = sortearTresAtaques(actual2);
+                    if (actual1 != null && actual2 != null) {
+                        actual1 = procesarTurnoGolpe(jugador2, actual2, mov2, jugador1, actual1, eq1);
+                        if (actual1 != null && actual1 != rivalAntes2) ataques1 = sortearTresAtaques(actual1);
+                    }
+                } else {
+                    actual1 = procesarTurnoGolpe(jugador2, actual2, mov2, jugador1, actual1, eq1);
+                    if (actual1 != null && actual1 != rivalAntes2) ataques1 = sortearTresAtaques(actual1);
+                    if (actual1 != null && actual2 != null) {
+                        actual2 = procesarTurnoGolpe(jugador1, actual1, mov1, jugador2, actual2, eq2);
+                        if (actual2 != null && actual2 != rivalAntes1) ataques2 = sortearTresAtaques(actual2);
+                    }
+                }
+            } else if (acc1 == 1) {
+                Criatura rivalAntes = actual2;
+                actual2 = procesarTurnoGolpe(jugador1, actual1, mov1, jugador2, actual2, eq2);
+                if (actual2 != null && actual2 != rivalAntes) ataques2 = sortearTresAtaques(actual2);
+            } else if (acc2 == 1) {
+                Criatura rivalAntes = actual1;
+                actual1 = procesarTurnoGolpe(jugador2, actual2, mov2, jugador1, actual1, eq1);
+                if (actual1 != null && actual1 != rivalAntes) ataques1 = sortearTresAtaques(actual1);
             }
 
             turno++;
+        }
+        
+        Jugador ganador = null;
+        Jugador perdedor = null;
+
+        if (ganadorRendicion != null) {
+            ganador = ganadorRendicion;
+            perdedor = (ganadorRendicion == jugador1) ? jugador2 : jugador1;
+        } else if (actual1 != null && actual2 == null) {
+            ganador = jugador1;
+            perdedor = jugador2;
+        } else if (actual2 != null && actual1 == null) {
+            ganador = jugador2;
+            perdedor = jugador1;
         }
 
         System.out.println("\n==========================================");
         System.out.println("            RESULTADO DEL COMBATE");
         System.out.println("==========================================");
-        if (actual1 != null) {
-            System.out.println("  ¡Ganador: " + jugador1.getNickname() + "!");
-        } else if (actual2 != null) {
-            System.out.println("  ¡Ganador: " + jugador2.getNickname() + "!");
+        if (ganador != null && perdedor != null) {
+            if (ganadorRendicion != null) {
+                System.out.println("  ¡Ganador: " + ganador.getNickname() + " (por rendicion)!");
+            } else {
+                System.out.println("  ¡Ganador: " + ganador.getNickname() + "!");
+            }
+            otorgarRecompensas(ganador, perdedor);
         } else {
             System.out.println("  ¡Empate!");
         }
         System.out.println("==========================================");
     }
 
-    private int[] obtenerRepertorio(Criatura criatura) {
-        if (criatura instanceof Ponita) return ATAQUES_PONITA;
-        if (criatura instanceof Larpras) return ATAQUES_LARPRAS;
-        if (criatura instanceof Leefeon) return ATAQUES_LEEFEON;
-        if (criatura instanceof Pikaaaa) return ATAQUES_PIKAAAA;
-        return ATAQUES_BASE;
-    }
-
-  
-    private int[] sortearTresAtaques(int[] repertorio) {
+    private int[] sortearTresAtaques(Criatura c) {
         int[] elegidos = new int[3];
         int total = 0;
+        int max = c.cantidadAtaques();
 
         while (total < 3) {
-            int posAleatoria = random.nextInt(repertorio.length);
-            int idAtaque = repertorio[posAleatoria];
+            int idx = random.nextInt(max);
             boolean repetido = false;
-
             for (int i = 0; i < total; i++) {
-                if (elegidos[i] == idAtaque) {
+                if (elegidos[i] == idx) {
                     repetido = true;
                     break;
                 }
             }
-
             if (!repetido) {
-                elegidos[total] = idAtaque;
+                elegidos[total] = idx;
                 total++;
             }
         }
-
         return elegidos;
+    }
+
+    private int pedirAccionPrincipal(Jugador jugador, Criatura actual) {
+        while (true) {
+            System.out.println("\nAccion para " + jugador.getNickname() + " (Frente: " + actual.getNombre() + "):");
+            System.out.println("  [1] Atacar");
+            System.out.println("  [2] Cambiar Pokemon");
+            System.out.println("  [3] Mochila");
+            System.out.println("  [4] Rendirse");
+            System.out.print("  Elige una opcion (1-4): ");
+            if (!sc.hasNextInt()) {
+                System.out.println("  Pon un numero.");
+                sc.next();
+                continue;
+            }
+            int op = sc.nextInt();
+            sc.nextLine();
+            if (op >= 1 && op <= 4) return op;
+            System.out.println("  Opcion no valida.");
+        }
     }
 
     private int pedirAtaque(Jugador jugador, Criatura criatura, int[] ataques) {
         while (true) {
-            System.out.println("\nTurno de " + jugador.getNickname() + " con " + criatura.getNombre() + ":");
+            System.out.println("\nAtaques de " + criatura.getNombre() + " (" + jugador.getNickname() + "):");
             for (int i = 0; i < ataques.length; i++) {
-                int id = ataques[i];
-                System.out.println("  [" + (i + 1) + "] " + NOMBRES_ATAQUES[id]
-                        + " (Tipo: " + TIPOS_ATAQUES[id]
-                        + " | Poder: " + PODER_ATAQUES[id] + ")");
+                int idx = ataques[i];
+                System.out.println("  [" + (i + 1) + "] " + criatura.getNombreAtaque(idx)
+                        + " (Tipo: " + criatura.getTipoAtaque(idx)
+                        + " | Poder: " + criatura.getPoderAtaque(idx) + ")");
             }
             System.out.print("Elige un ataque (1-3): ");
-
             if (!sc.hasNextInt()) {
                 System.out.println("Pon un numero.");
                 sc.next();
                 continue;
             }
-
             int op = sc.nextInt();
             sc.nextLine();
-
-            if (op >= 1 && op <= 3) {
-                return ataques[op - 1];
-            }
+            if (op >= 1 && op <= 3) return ataques[op - 1];
             System.out.println("Opcion no valida.");
         }
     }
 
-    private Criatura procesarTurnoGolpe(Jugador jugAtq, Criatura atq, int idAtaque,
+    private Criatura cambiarPokemonCombate(Jugador jugador, Equipo eq, Criatura actual) {
+        int total = eq.getOcupados();
+        int disponibles = 0;
+        for (int i = 0; i < total; i++) {
+            Criatura c = eq.obtenerCriatura(i);
+            if (c != null && c != actual && c.getPtsVida() > 0) disponibles++;
+        }
+        if (disponibles == 0) {
+            System.out.println("  No tienes otro Pokemon vivo para cambiar.");
+            return actual;
+        }
+        while (true) {
+            System.out.println("\n  --- Elegir Pokemon (" + jugador.getNickname() + ") ---");
+            for (int i = 0; i < total; i++) {
+                Criatura c = eq.obtenerCriatura(i);
+                if (c != null) {
+                    String marca = (c == actual) ? " [ACTUAL]" : (c.getPtsVida() <= 0 ? " [DEBILITADO]" : "");
+                    System.out.println("  [" + (i + 1) + "] " + c.getNombre() + " | HP: " + c.getPtsVida() + marca);
+                }
+            }
+            System.out.print("  Numero: ");
+            if (!sc.hasNextInt()) {
+                System.out.println("  Pon un numero.");
+                sc.next();
+                continue;
+            }
+            int idx = sc.nextInt() - 1;
+            sc.nextLine();
+            if (idx < 0 || idx >= total) {
+                System.out.println("  Fuera de rango.");
+                continue;
+            }
+            Criatura elegida = eq.obtenerCriatura(idx);
+            if (elegida == null || elegida.getPtsVida() <= 0 || elegida == actual) {
+                System.out.println("  No puedes elegir ese Pokemon.");
+                continue;
+            }
+            System.out.println("  ¡" + jugador.getNickname() + " saca a " + elegida.getNombre() + "!");
+            return elegida;
+        }
+    }
+
+    private Criatura usarMochilaCombate(int idxJugador, Jugador jugador, Criatura actual, Equipo eq) {
+        while (true) {
+            System.out.println("\n  --- Mochila de " + jugador.getNickname() + " ---");
+            System.out.println("  [1] Pocion Instantanea (+40 HP) [" + pocionesInstantaneas[idxJugador] + "]");
+            System.out.println("  [2] Caramelo (+20 EXP) [" + caramelosExp[idxJugador] + "]");
+            System.out.println("  [0] Cancelar");
+            System.out.print("  Elige: ");
+            if (!sc.hasNextInt()) {
+                System.out.println("  Pon un numero.");
+                sc.next();
+                continue;
+            }
+            int op = sc.nextInt();
+            sc.nextLine();
+            if (op == 0) return actual;
+            if (op == 1 && pocionesInstantaneas[idxJugador] > 0) {
+                pocionesInstantaneas[idxJugador]--;
+                actual.setPtsVida(actual.getPtsVida() + 40);
+                System.out.println("  " + actual.getNombre() + " recupera 40 HP (HP: " + actual.getPtsVida() + ").");
+                return actual;
+            }
+            if (op == 2 && caramelosExp[idxJugador] > 0) {
+                caramelosExp[idxJugador]--;
+                actual.setExp(actual.getExp() + 20);
+                System.out.println("  " + actual.getNombre() + " gana +20 EXP (EXP: " + actual.getExp() + ").");
+                invocarSubirNivel(actual);
+                return actual;
+            }
+            System.out.println("  Opcion no valida o sin objetos.");
+        }
+    }
+
+    private Criatura procesarTurnoGolpe(Jugador jugAtq, Criatura atq, int idxAtaque,
                                           Jugador jugDef, Criatura def, Equipo eqDef) {
         if (atq.getPtsVida() <= 0 || def.getPtsVida() <= 0) {
             return def.getPtsVida() <= 0 ? null : def;
         }
 
         System.out.println("\n[" + jugAtq.getNickname() + "]");
-        ejecutarMetodoCriatura(atq, idAtaque);
+        atq.ejecutarAtaque(idxAtaque);
 
-        String nombreMov = NOMBRES_ATAQUES[idAtaque];
-
-
+        String nombreMov = atq.getNombreAtaque(idxAtaque);
         if ("Dia Soleado".equalsIgnoreCase(nombreMov)) {
             atq.setPtsVida(atq.getPtsVida() + 15);
             System.out.println("  " + atq.getNombre() + " recupera 15 HP (HP: " + atq.getPtsVida() + ").");
             return def;
         }
-
         if ("Somnifero".equalsIgnoreCase(nombreMov)) {
-            int danoSuenio = 12;
-            def.setPtsVida(Math.max(0, def.getPtsVida() - danoSuenio));
-            System.out.println("  El polen adormece a " + def.getNombre() + " y causa "
-                    + danoSuenio + " de dano (HP: " + def.getPtsVida() + ").");
+            def.setPtsVida(Math.max(0, def.getPtsVida() - 12));
+            System.out.println("  " + def.getNombre() + " recibe 12 de dano (HP: " + def.getPtsVida() + ").");
             return verificarDebilitado(atq, jugDef, def, eqDef);
         }
 
-        double mult = calcularMultiplicador(TIPOS_ATAQUES[idAtaque], def.getTipo());
+        double mult = calcularMultiplicador(atq.getTipoAtaque(idxAtaque), def.getTipo());
         int defValida = Math.max(1, def.defensa);
-        double calculo = ((atq.getAtaque() + PODER_ATAQUES[idAtaque]) * 0.65 - defValida * 0.25) * mult;
+        double calculo = ((atq.getAtaque() + atq.getPoderAtaque(idxAtaque)) * 0.65 - defValida * 0.25) * mult;
         int danio = Math.max(1, (int) Math.round(calculo));
 
         def.setPtsVida(Math.max(0, def.getPtsVida() - danio));
-
-        if (mult > 1.0) {
-            System.out.println("  ¡Es super efectivo!");
-        } else if (mult < 1.0) {
-            System.out.println("  No es muy efectivo...");
-        }
-
+        if (mult > 1.0) System.out.println("  ¡Es super efectivo! (x1.5)");
+        else if (mult < 1.0) System.out.println("  No es muy efectivo... (x0.5)");
         System.out.println("  " + def.getNombre() + " recibe " + danio + " de dano (HP: " + def.getPtsVida() + ").");
 
         return verificarDebilitado(atq, jugDef, def, eqDef);
     }
 
     private Criatura verificarDebilitado(Criatura atq, Jugador jugDef, Criatura def, Equipo eqDef) {
-        if (def.getPtsVida() > 0) {
-            return def;
-        }
-
+        if (def.getPtsVida() > 0) return def;
         System.out.println("  ¡" + def.getNombre() + " de " + jugDef.getNickname() + " se debilito!");
         atq.setExp(atq.getExp() + 35);
         invocarSubirNivel(atq);
-
-        int sig = buscarSiguienteViva(eqDef);
-        if (sig == -1) {
-            return null;
-        }
-
-        Criatura reemplazo = eqDef.obtenerCriatura(sig);
-        System.out.println("  " + jugDef.getNickname() + " saca a " + reemplazo.getNombre() + "!");
-        return reemplazo;
+        return buscarSiguienteVivaCriatura(jugDef, eqDef, -1);
     }
+    
+    private void otorgarRecompensas(Jugador ganador, Jugador perdedor) {
+        ganador.agregarPokebolas(5);
+        ganador.setCaramelos(ganador.getCaramelos() + 5);
+        ganador.setPociones(ganador.getPociones() + 1);
 
-    private void ejecutarMetodoCriatura(Criatura criatura, int id) {
-        if (id == 0) {
-            criatura.atacarPlacaje();
-            return;
-        }
-        if (id == 1) {
-            criatura.araniazo();
-            return;
-        }
-        if (id == 2) {
-            criatura.atacarMordizco();
-            return;
-        }
+        perdedor.agregarPokebolas(2);
+        perdedor.setCaramelos(perdedor.getCaramelos() + 1);
+        perdedor.setPociones(perdedor.getPociones() + 4);
 
-        if (criatura instanceof Ponita) {
-            Ponita p = (Ponita) criatura;
-            switch (id) {
-                case 3: p.atacarPunioFuego(); break;
-                case 4: p.atacarLanzallamas(); break;
-                case 5: p.atacarDiaSoleado(); break;
-                case 6: p.atacarAscuas(); break;
-            }
-        } else if (criatura instanceof Larpras) {
-            Larpras l = (Larpras) criatura;
-            switch (id) {
-                case 7: l.atacarHidroBomba(); break;
-                case 8: l.atacarBurbuja(); break;
-                case 9: l.atacarPistolaAgua(); break;
-            }
-        } else if (criatura instanceof Leefeon) {
-            Leefeon lf = (Leefeon) criatura;
-            switch (id) {
-                case 10: lf.atacarDrenaje(); break;
-                case 11: lf.atacarTormentaDeHojas(); break;
-                case 12: lf.atacarSomnifero(); break;
-            }
-        } else if (criatura instanceof Pikaaaa) {
-            Pikaaaa pk = (Pikaaaa) criatura;
-            switch (id) {
-                case 13: pk.atacarTrueno(); break;
-                case 14: pk.atacarImpactrueno(); break;
-                case 15: pk.atacarAltoVoltaje(); break;
-            }
-        }
+        System.out.println("\n  --- RECOMPENSAS ---");
+        System.out.println("  " + ganador.getNickname() + " (Ganador): +5 Pokebolas, +5 Caramelos, +1 Pocion Instantanea");
+        System.out.println("  " + perdedor.getNickname() + " (Perdedor): +2 Pokebolas, +1 Caramelo, +4 Pociones Instantaneas");
     }
 
     private void invocarSubirNivel(Criatura criatura) {
@@ -300,10 +360,14 @@ public class Combate {
         else if (criatura instanceof Pikaaaa) ((Pikaaaa) criatura).subirNivel();
     }
 
-    private double calcularMultiplicador(String tipoAtq, String tipoDef) {
-        String a = tipoAtq == null ? "" : tipoAtq.toLowerCase();
-        String d = tipoDef == null ? "" : tipoDef.toLowerCase();
+    private String normalizarTipo(String tipo) {
+        if (tipo == null) return "";
+        return tipo.trim().toLowerCase().replace("é", "e");
+    }
 
+    private double calcularMultiplicador(String tipoAtq, String tipoDef) {
+        String a = normalizarTipo(tipoAtq);
+        String d = normalizarTipo(tipoDef);
         if ("fuego".equals(a)) {
             if ("planta".equals(d)) return 1.5;
             if ("agua".equals(d) || "fuego".equals(d)) return 0.5;
@@ -320,20 +384,29 @@ public class Combate {
         return 1.0;
     }
 
-    private int buscarSiguienteViva(Equipo equipo) {
+    private int buscarSiguienteViva(Equipo equipo, int ignorar) {
         for (int i = 0; i < equipo.getOcupados(); i++) {
-            Criatura criatura = equipo.obtenerCriatura(i);
-            if (criatura != null && criatura.getPtsVida() > 0) {
-                return i;
-            }
+            if (i == ignorar) continue;
+            Criatura c = equipo.obtenerCriatura(i);
+            if (c != null && c.getPtsVida() > 0) return i;
         }
         return -1;
     }
 
-    private void mostrarEstado(Jugador j1, Criatura criatura1, Jugador j2, Criatura criatura2) {
-        System.out.println("  " + j1.getNickname() + " -> " + criatura1.getNombre()
-                + " [" + criatura1.getTipo() + "] HP: " + criatura1.getPtsVida() + " | Vel: " + criatura1.velocidad);
-        System.out.println("  " + j2.getNickname() + " -> " + criatura2.getNombre()
-                + " [" + criatura2.getTipo() + "] HP: " + criatura2.getPtsVida() + " | Vel: " + criatura2.velocidad);
+    private Criatura buscarSiguienteVivaCriatura(Jugador jugador, Equipo eq, int ignorar) {
+        int idx = buscarSiguienteViva(eq, ignorar);
+        if (idx == -1) return null;
+        Criatura sig = eq.obtenerCriatura(idx);
+        System.out.println("  " + jugador.getNickname() + " saca a " + sig.getNombre() + "!");
+        return sig;
     }
+
+    private void mostrarEstado(Jugador j1, Criatura c1, Jugador j2, Criatura c2) {
+        System.out.println("  " + j1.getNickname() + " -> " + c1.getNombre()
+                + " [" + c1.getTipo() + "] HP: " + c1.getPtsVida() + " | EXP: " + c1.getExp() + " | Vel: " + c1.velocidad);
+        System.out.println("  " + j2.getNickname() + " -> " + c2.getNombre()
+                + " [" + c2.getTipo() + "] HP: " + c2.getPtsVida() + " | EXP: " + c2.getExp() + " | Vel: " + c2.velocidad);
+    }
+    
+    
 }
