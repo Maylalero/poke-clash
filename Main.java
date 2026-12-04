@@ -1,4 +1,4 @@
-package Pokeclash;
+package pokeclash;
 //la pantalla de inicio obvio 
 import java.util.Scanner;
 import java.io.*;
@@ -20,7 +20,10 @@ public class Main {
     // nombre del archivo para guardar la partida
     static final String ARCHIVO = "pokeclash_save.dat";
 
+    
 
+    
+    //=============================CLASE MAIN=============================
     public static void main(String[] args) {
 
         int opcion = 0;
@@ -43,9 +46,15 @@ public class Main {
 
             System.out.print("  Selecciona una opcion: ");
 
+            if (!sc.hasNextInt()) {
+            	System.out.println("Pon un numero.");
+            	sc.next();
+            	continue;
+            }
+            
             opcion = sc.nextInt();
             sc.nextLine();
-
+            
 
             switch (opcion) {
 
@@ -61,7 +70,7 @@ public class Main {
 
                     System.out.println("\n");
                     System.out.println("  ==========================================");
-                    System.out.println("             NUEVA PARTIDA");
+                    System.out.println("\t\t NUEVA PARTIDA");
                     System.out.println("  ==========================================");
 
                     // Registro de jugadores, osea se colocan su nickname
@@ -88,16 +97,17 @@ public class Main {
                     System.out.println("\n  La carga de partidas aun no esta conectada.");
 
                     break;
-
-
+   
+                case 3:
+                	System.out.println("       GRACIAS POR JUGAR POKECLASH!");
+                	System.out.println("  ==========================================");
+                	
+                	break;
                 default:
 
                     System.out.println("\n  Opcion no valida.");
             }
-                    System.out.println("       GRACIAS POR JUGAR POKECLASH!");
-                    System.out.println("  ==========================================");
 
-                    break;
 
         } while (opcion != 3);
 
@@ -123,11 +133,11 @@ public class Main {
             }
 
             System.out.println("  ------------------------------------------");
-            System.out.println("  [1] Capturar Pokemon");
+            System.out.println("  [1] Capturar Pokemon ---> Fin del turno");
             System.out.println("  [2] Ver Pokedex");
             System.out.println("  [3] Buscar Pokemon");
             System.out.println("  [4] Armar equipo");
-            System.out.println("  [5] Duelo");
+            System.out.println("  [5] Duelo --------------> Fin del turno");
             System.out.println("  [6] Volver al inicio");
             System.out.println("  ==========================================");
 
@@ -142,16 +152,13 @@ public class Main {
             sc.nextLine();
 
             Jugador jugadorActual = turno == 1 ? datosJugador1 : datosJugador2;
+            Jugador oponente = turno == 2 ? datosJugador2 : datosJugador1;
 
             switch (opcion) {
 
                 case 1:
-
-                    System.out.println("Falta conectar captura.");
-
+                	new Captura(jugadorActual, sc).iniciar();
                     break;
-
-
                 case 2:
 
                     verPokedex(jugadorActual);
@@ -193,15 +200,25 @@ public class Main {
 
                 case 5:
 
-                    if (jugadorActual.getEquipo().estaVacio()) {
-                        System.out.println("No tienes criaturas en tu equipo.");
+                	if (datosJugador1 == null || datosJugador2 == null) {
+                        System.out.println("Primero inicia una partida nueva.");
+                        
+                    } else if (jugadorActual.getEquipo().isEmpty()) {
+                        System.out.println(jugadorActual.getNickname() + " no tiene criaturas en su equipo.");
+                        
+                    } else if (oponente.getEquipo().isEmpty()) {
+                        System.out.println(oponente.getNickname() + " no tiene criaturas en su equipo.");
+                        
+                    } else if (!tieneCriaturaViva(jugadorActual.getEquipo())) {
+                        System.out.println(jugadorActual.getNickname() + " no tiene criaturas con vida.");
+                        
+                    } else if (!tieneCriaturaViva(oponente.getEquipo())) {
+                        System.out.println(oponente.getNickname() + " no tiene criaturas con vida.");
+                        
                     } else {
-                        System.out.println("Falta conectar duelo ("
-                                + jugadorActual.getEquipo().getOcupados() + "/3).");
+                        Combate combate = new Combate(datosJugador1, datosJugador2, sc);
+                        combate.iniciar();
                     }
-
-                    break;
-
 
                 case 6:
 
@@ -215,12 +232,23 @@ public class Main {
 
             }
 
-            if (opcion >= 1 && opcion <= 5) {
+            if (opcion == 1 || opcion == 5) {
                 cambiarTurno();
             }
 
         } while (opcion != 6);
 
+    }
+    
+    // pa verificar si las criaturas en el equipo tienen vida
+    private static boolean tieneCriaturaViva(Equipo equipo) {
+    	for (int i = 0; i < equipo.getOcupados(); i++) {
+    		Criatura criatura = equipo.obtenerCriatura(i);
+    		if (criatura != null && criatura.getPtsVida() > 0) {
+    			return true;
+    		}
+    	}
+    	return false;
     }
 
     // cambio de turno entre jugadores
@@ -250,7 +278,7 @@ public class Main {
 
 	private static void verPokedex(Jugador jugador) {
 		if (jugador.getPokedex().criaturasAtrapadas.isEmpty()) {
-			System.out.println("No tienes criaturas atrapadas.");
+			System.out.println("  No tienes criaturas atrapadas.");
 			return;
 		}
 		System.out.println("\n--- Pokedex ---");
@@ -264,6 +292,11 @@ public class Main {
 		Equipo eq = jugador.getEquipo();
 		int op = -1;
 
+		if(eq.isEmpty()) {
+			System.out.println("No tienes pokemones suficientes para armar un equipo.");
+			return;
+		}
+		
 		while (op != 0) {
 			System.out.println();
 			eq.mostrar();
@@ -309,7 +342,7 @@ public class Main {
 					}
 				}
 			} else if (op == 2) {
-				if (eq.estaVacio()) {
+				if (eq.isEmpty()) {
 					System.out.println("El equipo esta vacio.");
 				} else {
 					eq.mostrar();
@@ -344,7 +377,7 @@ public class Main {
 					}
 				}
 			} else if (op == 3) {
-				if (eq.estaVacio()) {
+				if (eq.isEmpty()) {
 					System.out.println("El equipo esta vacio.");
 				} else {
 					eq.mostrar();
@@ -363,7 +396,7 @@ public class Main {
 					}
 				}
 			} else if (op == 4) {
-				if (eq.estaVacio()) {
+				if (eq.isEmpty()) {
 					System.out.println("Ya estaba vacio.");
 				} else {
 					eq.vaciarEquipo();
