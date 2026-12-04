@@ -1,7 +1,6 @@
 package pokeclash;
 //la pantalla de inicio obvio 
 import java.util.Scanner;
-import java.io.*;
 
 public class Main {
 	
@@ -17,13 +16,20 @@ public class Main {
     // variable para el turno actual
     static int turno = 1;
 
-    // nombre del archivo para guardar la partida
-    static final String ARCHIVO = "pokeclash_save.dat";
+    // para guardar la partida (eta mierda cambio mucho)
+    static boolean partidaGuardada = false;
+    static String respaldoJugador1;
+    static String respaldoJugador2;
+    static Jugador respaldoDatos1;
+    static Jugador respaldoDatos2;
+    static int respaldoTurno = 1;
 
     
 
-    
-    //=============================CLASE MAIN=============================
+    //==================================================================================================================
+    //						=============================CLASE MAIN=============================
+    //==================================================================================================================
+
     public static void main(String[] args) {
 
         int opcion = 0;
@@ -60,11 +66,6 @@ public class Main {
 
                 case 1:
                     // Reinicia el progreso anterior
-                    File archivo = new File(ARCHIVO);
-
-                    if (archivo.exists()) {
-                        archivo.delete();
-                    }
 
                     turno = 1;
 
@@ -83,19 +84,23 @@ public class Main {
                     System.out.println("\n  ==========================================");
                     System.out.println("             JUGADORES REGISTRADOS");
                     System.out.println("  ==========================================");
-                    System.out.println("       PLAYER 1: " + jugador1);
-                    System.out.println("       PLAYER 2: " + jugador2);
+                    System.out.println("       JUGADOR 1: " + jugador1);
+                    System.out.println("       JUGADOR 2: " + jugador2);
                     System.out.println("  ==========================================");
 
-                    datosJugador1 = new Jugador(jugador1, 5);
-                    datosJugador2 = new Jugador(jugador2, 5);
+                    datosJugador1 = new Jugador(jugador1, 10);
+                    datosJugador2 = new Jugador(jugador2, 10);
                     menuJuego();
 
                     break;
 
                 case 2:
-                    System.out.println("\n  La carga de partidas aun no esta conectada.");
-
+                    if(cargarDesdeMemoria()) {
+                    	System.out.println("  Continuando partida de " + jugador1 + " y " + jugador2 + ". . ." );
+                    	menuJuego();
+                    } else {
+                    	System.out.println("  No hay una partida guardada.");
+                    }
                     break;
    
                 case 3:
@@ -113,6 +118,9 @@ public class Main {
 
     }
 
+    //==================================================================================================================
+    //==================================================================================================================
+    //==================================================================================================================
 
     public static void menuJuego() {
 
@@ -133,12 +141,13 @@ public class Main {
             }
 
             System.out.println("  ------------------------------------------");
-            System.out.println("  [1] Capturar Pokemon ---> Fin del turno");
+            System.out.println("  [1] Capturar Pokemon --> Esta opción acaba con tu turno.");
             System.out.println("  [2] Ver Pokedex");
             System.out.println("  [3] Buscar Pokemon");
             System.out.println("  [4] Armar equipo");
-            System.out.println("  [5] Duelo --------------> Fin del turno");
-            System.out.println("  [6] Volver al inicio");
+            System.out.println("  [5] Duelo");
+            System.out.println("  [6] Mochila");
+            System.out.println("  [7] Volver al inicio");
             System.out.println("  ==========================================");
 
             System.out.print("  Selecciona una opcion: ");
@@ -151,8 +160,8 @@ public class Main {
             opcion = sc.nextInt();
             sc.nextLine();
 
-            Jugador jugadorActual = turno == 1 ? datosJugador1 : datosJugador2;
-            Jugador oponente = turno == 2 ? datosJugador2 : datosJugador1;
+            Jugador jugadorActual = (turno == 1 ? datosJugador1 : datosJugador2);
+            Jugador oponente = (turno == 1 ? datosJugador1 : datosJugador2);
 
             switch (opcion) {
 
@@ -168,17 +177,22 @@ public class Main {
 
                 case 3:
 
-                    if (jugadorActual.getPokedex().criaturasAtrapadas.isEmpty()) {
-                        System.out.println("No hay criaturas atrapadas.");
+                    if (jugadorActual.getPokedex().estaVacia()) {
+                        System.out.println("  No hay criaturas atrapadas.");
                         break;
                     }
-                    System.out.print("Nombre o tipo: ");
+                    verPokedex(jugadorActual);
+                    
+                    System.out.print("Criatura a buscar (puede ser por 'Nombre' o 'Tipo'): ");
                     String buscar = sc.nextLine().trim().toLowerCase();
                     boolean encontrada = false;
 
-                    for (Criatura criatura : jugadorActual.getPokedex().criaturasAtrapadas) {
-                        if (criatura.getNombre().toLowerCase().contains(buscar)
-                                || criatura.getTipo().toLowerCase().contains(buscar)) {
+                    Criatura[] descubiertas = jugadorActual.getPokedex().getCriaturasAtrapadas();
+                    for (int i = 0; i < descubiertas.length; i++) {
+                        Criatura criatura = descubiertas[i];
+                        if (criatura != null
+                                && (criatura.getNombre().toLowerCase().contains(buscar)
+                                || criatura.getTipo().toLowerCase().contains(buscar))) {
                             System.out.println("- " + criatura.getNombre() + " | " + criatura.getTipo()
                                     + " | Nv: " + criatura.getNivel());
                             encontrada = true;
@@ -203,28 +217,31 @@ public class Main {
                 	if (datosJugador1 == null || datosJugador2 == null) {
                         System.out.println("Primero inicia una partida nueva.");
                         
-                    } else if (jugadorActual.getEquipo().isEmpty()) {
-                        System.out.println(jugadorActual.getNickname() + " no tiene criaturas en su equipo.");
+                    } else if (jugadorActual.getEquipo().estaVacio()) {
+                        System.out.println("  " + jugadorActual.getNickname() + " no tiene criaturas en su equipo.");
                         
-                    } else if (oponente.getEquipo().isEmpty()) {
-                        System.out.println(oponente.getNickname() + " no tiene criaturas en su equipo.");
+                    } else if (oponente.getEquipo().estaVacio()) {
+                        System.out.println("  " + oponente.getNickname() + " no tiene criaturas en su equipo.");
                         
                     } else if (!tieneCriaturaViva(jugadorActual.getEquipo())) {
-                        System.out.println(jugadorActual.getNickname() + " no tiene criaturas con vida.");
+                        System.out.println("  " + jugadorActual.getNickname() + " no tiene criaturas con vida.");
                         
                     } else if (!tieneCriaturaViva(oponente.getEquipo())) {
-                        System.out.println(oponente.getNickname() + " no tiene criaturas con vida.");
+                        System.out.println("  " + oponente.getNickname() + " no tiene criaturas con vida.");
                         
                     } else {
                         Combate combate = new Combate(datosJugador1, datosJugador2, sc);
                         combate.iniciar();
                     }
-
+                	break;
                 case 6:
-
-                    System.out.println("\n  Volviendo al inicio.");
+                	abrirMochilaMenu(jugadorActual, sc);
                     break;
 
+                case 7: 
+                	System.out.println("\n  Volviendo al inicio.");
+                	guardarEnMemoria();
+                	break;
 
                 default:
 
@@ -236,9 +253,34 @@ public class Main {
                 cambiarTurno();
             }
 
-        } while (opcion != 6);
+        } while (opcion != 7);
 
     }
+
+    private static void guardarEnMemoria() {
+        if (datosJugador1 == null || datosJugador2 == null) {
+            return;
+        }
+        respaldoJugador1 = jugador1;
+        respaldoJugador2 = jugador2;
+        respaldoDatos1 = datosJugador1;
+        respaldoDatos2 = datosJugador2;
+        respaldoTurno = turno;
+        partidaGuardada = true;
+    }
+    
+    private static boolean cargarDesdeMemoria() {
+        if (!partidaGuardada || respaldoDatos1 == null || respaldoDatos2 == null) {
+            return false;
+        }
+        jugador1 = respaldoJugador1;
+        jugador2 = respaldoJugador2;
+        datosJugador1 = respaldoDatos1;
+        datosJugador2 = respaldoDatos2;
+        turno = respaldoTurno;
+        return true;
+    }
+    
     
     // pa verificar si las criaturas en el equipo tienen vida
     private static boolean tieneCriaturaViva(Equipo equipo) {
@@ -277,133 +319,228 @@ public class Main {
     }
 
 	private static void verPokedex(Jugador jugador) {
-		if (jugador.getPokedex().criaturasAtrapadas.isEmpty()) {
+		if (jugador.getPokedex().estaVacia()) {
 			System.out.println("  No tienes criaturas atrapadas.");
 			return;
 		}
+		Criatura[] descubiertas = jugador.getPokedex().getCriaturasAtrapadas();
 		System.out.println("\n--- Pokedex ---");
-		for (int i = 0; i < jugador.getPokedex().criaturasAtrapadas.size(); i++) {
-			Criatura c = jugador.getPokedex().criaturasAtrapadas.get(i);
-			System.out.println((i + 1) + ". " + c.getNombre() + " | Tipo: " + c.getTipo() + " | Nv: " + c.getNivel() + " | HP: " + c.getPtsVida() + " | ATQ: " + c.getAtaque());
+		for (int i = 0; i < descubiertas.length; i++) {
+			Criatura criatura = descubiertas[i];
+			if (criatura != null) {
+				System.out.println("  " + (i + 1) + ". " + criatura.getNombre() + " | Tipo: " + criatura.getTipo()
+						+ " | Nv: " + criatura.getNivel() + " | HP: " + criatura.getPtsVida() + " | EXP: " + criatura.getExp());
+			}
 		}
 	}
 
-	private static void menuEquipo(Jugador jugador, Scanner sc) {
-		Equipo eq = jugador.getEquipo();
-		int op = -1;
+	private static void abrirMochilaMenu(Jugador jugador, Scanner sc) {
+        Equipo equipo = jugador.getEquipo();
 
-		if(eq.isEmpty()) {
-			System.out.println("No tienes pokemones suficientes para armar un equipo.");
-			return;
-		}
+        if (equipo.estaVacio()) {
+            System.out.println("  No tienes criaturas en tu equipo para curar o subir el nivel.");
+            return;
+        }
+
+        int op = -1;
+        while (op != 0) {
+            System.out.println("\n  --- MOCHILA DE " + jugador.getNickname() + " ---");
+            System.out.println("  [1] Usar Pocion Instantanea (+40 HP) -> Tienes: " + jugador.getPociones());
+            System.out.println("  [2] Usar Caramelo (+20 EXP) -> Tienes: " + jugador.getCaramelos());
+            System.out.println("  [0] Regresar");
+            System.out.print("  Elige una opcion: ");
+
+            if (!sc.hasNextInt()) {
+                System.out.println("  Pon un numero.");
+                sc.next();
+                continue;
+            }
+            op = sc.nextInt();
+            sc.nextLine();
+
+            if (op == 0) {
+                return;
+            }
+
+            if (op == 1 && jugador.getPociones() <= 0) {
+                System.out.println("  No te quedan Pociones Instantaneas.");
+                continue;
+            }
+            if (op == 2 && jugador.getCaramelos() <= 0) {
+                System.out.println("  No te quedan Caramelos.");
+                continue;
+            }
+            if (op != 1 && op != 2) {
+                System.out.println("  Opcion no valida.");
+                continue;
+            }
+
+            System.out.println("\n  --- Elige una criatura de tu equipo ---");
+            for (int i = 0; i < equipo.getOcupados(); i++) {
+                Criatura c = equipo.obtenerCriatura(i);
+                if (c != null) {
+                    System.out.println("  [" + (i + 1) + "] " + c.getNombre()
+                            + " | HP: " + c.getPtsVida()
+                            + " | Nv: " + c.getNivel()
+                            + " | EXP: " + c.getExp());
+                }
+            }
+            System.out.print("  Numero de criatura: ");
+
+            if (!sc.hasNextInt()) {
+                System.out.println("  Pon un numero.");
+                sc.next();
+                continue;
+            }
+            int idx = sc.nextInt() - 1;
+            sc.nextLine();
+
+            if (idx < 0 || idx >= equipo.getOcupados()) {
+                System.out.println("  Numero fuera de rango.");
+                continue;
+            }
+
+            Criatura elegida = equipo.obtenerCriatura(idx);
+            if (elegida == null) {
+                System.out.println("  Criatura no valida.");
+                continue;
+            }
+
+            if (op == 1) {
+                jugador.setPociones(jugador.getPociones() - 1);
+                elegida.setPtsVida(elegida.getPtsVida() + 40);
+                System.out.println("  " + elegida.getNombre() + " recupero 40 HP (HP actual: " + elegida.getPtsVida() + ").");
+            } else {
+                jugador.setCaramelos(jugador.getCaramelos() - 1);
+                elegida.setExp(elegida.getExp() + 20);
+                System.out.println("  " + elegida.getNombre() + " gano +20 EXP (EXP actual: " + elegida.getExp() + ").");
+                invocarSubirNivelMenu(elegida);
+            }
+        }
+    }
+
+    private static void invocarSubirNivelMenu(Criatura criatura) {
+        if (criatura instanceof Ponita) ((Ponita) criatura).subirNivel();
+        else if (criatura instanceof Larpras) ((Larpras) criatura).subirNivel();
+        else if (criatura instanceof Leefeon) ((Leefeon) criatura).subirNivel();
+        else if (criatura instanceof Pikaaaa) ((Pikaaaa) criatura).subirNivel();
+    }
+	
+	private static void menuEquipo(Jugador jugador, Scanner sc) {
+		Equipo equipo = jugador.getEquipo();
+		int opcion = -1;
 		
-		while (op != 0) {
+		while (opcion != 0) {
 			System.out.println();
-			eq.mostrar();
-			System.out.println("\n1. Agregar al equipo");
-			System.out.println("2. Cambiar integrante");
-			System.out.println("3. Quitar integrante");
-			System.out.println("4. Vaciar equipo");
-			System.out.println("0. Regresar");
-			System.out.print("Elige: ");
+            System.out.println("  ------------------------------------------");
+			equipo.mostrar();
+            System.out.println("  ------------------------------------------");
+            
+            if(jugador.getPokedex().estaVacia()) {
+            	System.out.println("  Captura primeramente un pokemon.");
+            	return;
+            }
+            
+			System.out.println("  [1] Agregar al equipo");
+			System.out.println("  [2]. Cambiar integrante");
+			System.out.println("  [3]. Quitar integrante");
+			System.out.println("  [4]. Vaciar equipo");
+			System.out.println("  [0]. Regresar");
+			System.out.print("  Elige: ");
 
 			if (!sc.hasNextInt()) {
-				System.out.println("Pon un numero.");
+				System.out.println("  Pon un numero.");
 				sc.next();
 				continue;
 			}
-			op = sc.nextInt();
+			opcion = sc.nextInt();
 			sc.nextLine();
 
-			if (op == 1) {
-				if (jugador.getPokedex().criaturasAtrapadas.isEmpty()) {
-					System.out.println("Primero atrapa criaturas.");
-				} else if (eq.estaLleno()) {
-					System.out.println("El equipo ya esta lleno.");
+			if (opcion == 1) {
+				if (equipo.estaLleno()) {
+					System.out.println("  El equipo ya esta lleno.");
 				} else {
 					verPokedex(jugador);
-					System.out.print("Numero de criatura: ");
+					Criatura[] descubiertas = jugador.getPokedex().getCriaturasAtrapadas();
+					System.out.print("  Numero de criatura: ");
 					if (sc.hasNextInt()) {
 						int pos = sc.nextInt() - 1;
 						sc.nextLine();
-						if (pos >= 0 && pos < jugador.getPokedex().criaturasAtrapadas.size()) {
-							Criatura c = jugador.getPokedex().criaturasAtrapadas.get(pos);
-							if (eq.agregar(c)) {
-								System.out.println("Agregada.");
+						if (pos >= 0 && pos < jugador.getPokedex().contarCriaturas()) {
+							Criatura criatura = descubiertas[pos];
+							
+							if (equipo.agregar(criatura)) {
+								System.out.println("  Agregada.");
 							} else {
-								System.out.println("No se pudo agregar.");
+								System.out.println("  No se pudo agregar.");
 							}
 						} else {
-							System.out.println("Numero fuera de rango.");
+							System.out.println("  Numero fuera de rango.");
 						}
 					} else {
-						System.out.println("Pon un numero.");
+						System.out.println("  Pon un numero.");
 						sc.next();
 					}
 				}
-			} else if (op == 2) {
-				if (eq.isEmpty()) {
-					System.out.println("El equipo esta vacio.");
+			} else if (opcion == 2) {
+				if (equipo.getOcupados() < 2) {
+					System.out.println("  Necesitas al menos 2 criaturas en el equipo para cambiar posiciones.");
 				} else {
-					eq.mostrar();
-					System.out.print("Posicion a cambiar (1 a " + eq.getOcupados() + "): ");
+					equipo.mostrar();
+					System.out.print("  Posicion a cambiar (1 a " + equipo.getOcupados() + "): ");
 					if (!sc.hasNextInt()) {
-						System.out.println("Pon un numero.");
+						System.out.println("  Pon un numero.");
 						sc.next();
 						continue;
 					}
-					int posEquipo = sc.nextInt() - 1;
+					int posicionA = sc.nextInt() - 1;
 					sc.nextLine();
 
-					verPokedex(jugador);
-					System.out.print("Nueva criatura (numero): ");
+					System.out.print("  Segunda posicion a cambiar (1 a " + equipo.getOcupados() + "): ");
 					if (!sc.hasNextInt()) {
-						System.out.println("Pon un numero.");
+						System.out.println("  Pon un numero.");
 						sc.next();
 						continue;
 					}
-					int posNueva = sc.nextInt() - 1;
+					
+					int posicionB = sc.nextInt() - 1;
 					sc.nextLine();
 
-					if (posNueva >= 0 && posNueva < jugador.getPokedex().criaturasAtrapadas.size()) {
-						Criatura nueva = jugador.getPokedex().criaturasAtrapadas.get(posNueva);
-						if (eq.cambiarIntegrante(posEquipo, nueva)) {
-							System.out.println("Cambio hecho.");
-						} else {
-							System.out.println("No se pudo cambiar.");
-						}
+					if (equipo.intercambiar(posicionA, posicionB)) {
+						System.out.println("  Posiciones intercambiadas.");
 					} else {
-						System.out.println("Numero fuera de rango.");
+						System.out.println("  Posicion fuera de rango.");
 					}
+					
 				}
-			} else if (op == 3) {
-				if (eq.isEmpty()) {
-					System.out.println("El equipo esta vacio.");
+			} else if (opcion == 3) {
+				if (equipo.estaVacio()) {
+					System.out.println("  El equipo esta vacio.");
 				} else {
-					eq.mostrar();
-					System.out.print("Posicion a quitar (1 a " + eq.getOcupados() + "): ");
+					equipo.mostrar();
+					System.out.print("  Posicion a quitar (1 a " + equipo.getOcupados() + "): ");
 					if (sc.hasNextInt()) {
 						int pos = sc.nextInt() - 1;
 						sc.nextLine();
-						if (eq.quitarIntegrante(pos)) {
-							System.out.println("Se quito del equipo.");
+						if (equipo.quitarIntegrante(pos)) {
+							System.out.println("  Se quito del equipo.");
 						} else {
-							System.out.println("Posicion no valida.");
+							System.out.println("  Posicion no valida.");
 						}
 					} else {
-						System.out.println("Pon un numero.");
+						System.out.println("  Pon un numero.");
 						sc.next();
 					}
 				}
-			} else if (op == 4) {
-				if (eq.isEmpty()) {
-					System.out.println("Ya estaba vacio.");
+			} else if (opcion == 4) {
+				if (equipo.estaVacio()) {
+					System.out.println("  Ya estaba vacio.");
 				} else {
-					eq.vaciarEquipo();
-					System.out.println("Equipo vaciado.");
+					equipo.vaciarEquipo();
+					System.out.println("  Equipo vaciado.");
 				}
-			} else if (op != 0) {
-				System.out.println("Opcion no valida.");
+			} else if (opcion != 0) {
+				System.out.println("  Opcion no valida.");
 			}
 		}
 	}
