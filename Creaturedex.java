@@ -1,64 +1,91 @@
 package Pokeclash;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class Creaturedex {
+    private NodoCriatura cabeza;
+    private NodoCriatura finalNodo;
 
-	public List<Criatura> criaturasAtrapadas = new ArrayList<>();
+    public boolean estaVacia() {
+        return cabeza == null;
+    }
 
-	public void registrarCriatura(Criatura c) {
-		if (c != null) {
-			criaturasAtrapadas.add(c);
-		}
-	}
+    public void registrarCriatura(Criatura c) {
+        if (c == null) {
+            return;
+        }
 
-	public List<Criatura> getCriaturasAtrapadas() {
-		return new ArrayList<>(criaturasAtrapadas);
-	}
+        NodoCriatura nuevo = new NodoCriatura(c);
 
-	public boolean estaVacia() {
-		return criaturasAtrapadas.isEmpty();
-	}
+        if (estaVacia()) {
+            cabeza = nuevo;
+            finalNodo = nuevo;
+        } else {
+            finalNodo.siguiente = nuevo;
+            nuevo.anterior = finalNodo;
+            finalNodo = nuevo;
+        }
+    }
 
-	public int cantidad() {
-		return criaturasAtrapadas.size();
-	}
+    public int contarCriaturas() {
+        int contador = 0;
+        NodoCriatura temp = cabeza;
 
-	public Criatura obtener(int indice) {
-		if (indice >= 0 && indice < criaturasAtrapadas.size()) {
-			return criaturasAtrapadas.get(indice);
-		}
-		return null;
-	}
+        while (temp != null) {
+            contador++;
+            temp = temp.siguiente;
+        }
 
-	public List<Criatura> buscarPorNombre(String nombre) {
-		List<Criatura> encontrados = new ArrayList<>();
-		if (nombre == null) {
-			return encontrados;
-		}
-		String texto = nombre.trim().toLowerCase();
-		for (int i = 0; i < criaturasAtrapadas.size(); i++) {
-			Criatura c = criaturasAtrapadas.get(i);
-			if (c != null && c.getNombre().toLowerCase().contains(texto)) {
-				encontrados.add(c);
-			}
-		}
-		return encontrados;
-	}
+        return contador;
+    }
 
-	public List<Criatura> buscarPorTipo(String tipo) {
-		List<Criatura> encontrados = new ArrayList<>();
-		if (tipo == null) {
-			return encontrados;
-		}
-		String texto = tipo.trim().toLowerCase();
-		for (int i = 0; i < criaturasAtrapadas.size(); i++) {
-			Criatura c = criaturasAtrapadas.get(i);
-			if (c != null && c.getTipo().toLowerCase().contains(texto)) {
-				encontrados.add(c);
-			}
-		}
-		return encontrados;
-	}
+    public Criatura[] getCriaturasAtrapadas() {
+        int total = contarCriaturas();
+        Criatura[] arreglo = new Criatura[total];
+        NodoCriatura temp = cabeza;
+        int i = 0;
+
+        while (temp != null) {
+            arreglo[i] = temp.criatura;
+            temp = temp.siguiente;
+            i++;
+        }
+
+        return arreglo;
+    }
+
+    public void mostrarCriaturas() {
+        if (estaVacia()) {
+            System.out.println("Aun no has registrado criaturas en la Creaturedex.");
+            return;
+        }
+
+        System.out.println("\n--- CREATUREDEX ---");
+        NodoCriatura temp = cabeza;
+        int i = 1;
+
+        while (temp != null) {
+            Criatura c = temp.criatura;
+            System.out.println(i + ". " + c.getNombre() + " (Tipo: " + c.getTipo() + ", Nivel: " + c.getNivel() + ")");
+            temp = temp.siguiente;
+            i++;
+        }
+    }
+
+    public Criatura buscarPorNombre(String nombre) {
+        if (estaVacia() || nombre == null) {
+            return null;
+        }
+
+        String texto = nombre.trim().toLowerCase();
+        NodoCriatura temp = cabeza;
+
+        while (temp != null) {
+            if (temp.criatura != null && temp.criatura.getNombre() != null
+                    && temp.criatura.getNombre().toLowerCase().contains(texto)) {
+                return temp.criatura;
+            }
+            temp = temp.siguiente;
+        }
+
+        return null;
+    }
 }
