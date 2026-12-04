@@ -1,5 +1,5 @@
-package Pokeclash;
-//son los huevos que se pueden eclosionar para obtener una criatura al azar
+package monsterCollector;
+
 public class Huevo {
 	private final String nombre;
 	private Criatura criaturaEclosionada;

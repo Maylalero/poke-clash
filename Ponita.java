@@ -1,4 +1,4 @@
-package pokeclash;
+package monsterCollector;
 
 public class Ponita extends Criatura implements InFuego{
 
@@ -9,7 +9,52 @@ public class Ponita extends Criatura implements InFuego{
 	public Ponita() {
 		super("Ponita", "Fuego", 1, 200, 50, 0, 65, 40	);
 	}
+	
+	//==========================================================
 
+	private String[] misNombres = {"Placaje", "Araniazo", "Mordisco", "Punio Fuego", "Lanzallamas", "Dia Soleado", "Ascuas"};
+	private String[] misTipos = {"Normal", "Normal", "Normal", "Fuego", "Fuego", "Fuego", "Fuego"};
+	private int[] misPoderes = {20, 22, 28, 35, 45, 0, 25};
+	
+	@Override
+	public int cantidadAtaques() {
+	    return misNombres.length;
+	}
+
+	@Override
+	public String getNombreAtaque(int i) {
+	    return misNombres[i];
+	}
+
+	@Override
+	public String getTipoAtaque(int i) {
+	    return misTipos[i];
+	}
+
+	@Override
+	public int getPoderAtaque(int i) {
+	    return misPoderes[i];
+	}
+
+	@Override
+	public void ejecutarAtaque(int i) {
+	    if (i < 3) {
+	        super.ejecutarAtaque(i);
+	        return;
+	    }
+	    switch (i) {
+	        case 3: atacarPunioFuego(); 
+	        	break;
+	        case 4: atacarLanzallamas(); 
+	        	break;
+	        case 5: atacarDiaSoleado(); 
+	        	break;
+	        case 6: atacarAscuas(); 
+	        	break;
+	    }
+	}
+	
+	//==========================================================
 	@Override
 	protected void atacarPlacaje() {
 		System.out.println("Ponita usó placaje.");
@@ -56,13 +101,17 @@ public class Ponita extends Criatura implements InFuego{
 	
 	@Override
 	protected void subirNivel() {
-		if(exp >= 100) {
-			nivel++;
-			ptsVida += 20;
-			ataque += 15;
-			exp = 0;
-		}
-		System.out.println("¡¡" +nombre + " ha subido a nivel " + nivel +"!!");
+	    if (exp >= 100) {
+	        nivel++;
+	        maxPtsVida += 20;
+	        ptsVida += 20;
+	        if (ptsVida > maxPtsVida) {
+	            ptsVida = maxPtsVida;
+	        }
+	        ataque += 15;
+	        exp = 0;
+	        System.out.println("¡¡" + nombre + " ha subido a nivel " + nivel + "!!");
+	    }
 	}
 
 }

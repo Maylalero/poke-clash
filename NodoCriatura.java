@@ -1,4 +1,4 @@
-package Pokeclash;
+package monsterCollector;
 
 public class NodoCriatura {
     Criatura criatura;

@@ -1,5 +1,5 @@
-package Pokeclash;
-//esto lo hizo sofia es del dulce que se le da a la criatura para subirle el nivel
+package monsterCollector;
+
 public class Dulce {
 	private final String nombre;
 

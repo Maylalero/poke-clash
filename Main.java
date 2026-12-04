@@ -1,4 +1,4 @@
-package pokeclash;
+package monsterCollector;
 //la pantalla de inicio obvio 
 import java.util.Scanner;
 
@@ -38,7 +38,7 @@ public class Main {
             System.out.println("\n");
             System.out.println("  ==========================================");
             System.out.println("  ||                                      ||");
-            System.out.println("  ||          P O K E C L A S H           ||");
+            System.out.println("  ||   M O N S T E R  C O L L E C T O R   ||");
             System.out.println("  ||                                      ||");
             System.out.println("  ||       >>> RETRO BATTLE GAME <<<      ||");
             System.out.println("  ||                                      ||");
@@ -104,7 +104,7 @@ public class Main {
                     break;
    
                 case 3:
-                	System.out.println("       GRACIAS POR JUGAR POKECLASH!");
+                	System.out.println("       GRACIAS POR JUGAR MONSTER COLLECTOR!");
                 	System.out.println("  ==========================================");
                 	
                 	break;
@@ -141,9 +141,9 @@ public class Main {
             }
 
             System.out.println("  ------------------------------------------");
-            System.out.println("  [1] Capturar Pokemon --> Esta opción acaba con tu turno.");
-            System.out.println("  [2] Ver Pokedex");
-            System.out.println("  [3] Buscar Pokemon");
+            System.out.println("  [1] Capturar criatura --> Esta opción acaba con tu turno.");
+            System.out.println("  [2] Ver Enciclopedia de criaturas");
+            System.out.println("  [3] Buscar criatura");
             System.out.println("  [4] Armar equipo");
             System.out.println("  [5] Duelo");
             System.out.println("  [6] Mochila");
@@ -170,24 +170,24 @@ public class Main {
                     break;
                 case 2:
 
-                    verPokedex(jugadorActual);
+                    verEnciclopedia(jugadorActual);
 
                     break;
 
 
                 case 3:
 
-                    if (jugadorActual.getPokedex().estaVacia()) {
+                    if (jugadorActual.getEnciclopedia().estaVacia()) {
                         System.out.println("  No hay criaturas atrapadas.");
                         break;
                     }
-                    verPokedex(jugadorActual);
+                    verEnciclopedia(jugadorActual);
                     
                     System.out.print("Criatura a buscar (puede ser por 'Nombre' o 'Tipo'): ");
                     String buscar = sc.nextLine().trim().toLowerCase();
                     boolean encontrada = false;
 
-                    Criatura[] descubiertas = jugadorActual.getPokedex().getCriaturasAtrapadas();
+                    Criatura[] descubiertas = jugadorActual.getEnciclopedia().getCriaturasAtrapadas();
                     for (int i = 0; i < descubiertas.length; i++) {
                         Criatura criatura = descubiertas[i];
                         if (criatura != null
@@ -318,18 +318,21 @@ public class Main {
 
     }
 
-	private static void verPokedex(Jugador jugador) {
-		if (jugador.getPokedex().estaVacia()) {
+    private static void verEnciclopedia(Jugador jugador) {
+		if (jugador.getEnciclopedia().estaVacia()) {
 			System.out.println("  No tienes criaturas atrapadas.");
 			return;
 		}
-		Criatura[] descubiertas = jugador.getPokedex().getCriaturasAtrapadas();
+		Criatura[] descubiertas = jugador.getEnciclopedia().getCriaturasAtrapadas();
 		System.out.println("\n--- Pokedex ---");
 		for (int i = 0; i < descubiertas.length; i++) {
 			Criatura criatura = descubiertas[i];
 			if (criatura != null) {
+				String hpTexto = criatura.getMaxPtsVida() > 0
+						? criatura.getPtsVida() + "/" + criatura.getMaxPtsVida()
+						: String.valueOf(criatura.getPtsVida());
 				System.out.println("  " + (i + 1) + ". " + criatura.getNombre() + " | Tipo: " + criatura.getTipo()
-						+ " | Nv: " + criatura.getNivel() + " | HP: " + criatura.getPtsVida() + " | EXP: " + criatura.getExp());
+						+ " | Nv: " + criatura.getNivel() + " | HP: " + hpTexto + " | ATQ: " + criatura.getAtaque());
 			}
 		}
 	}
@@ -366,6 +369,8 @@ public class Main {
                 System.out.println("  No te quedan Pociones Instantaneas.");
                 continue;
             }
+            
+            
             if (op == 2 && jugador.getCaramelos() <= 0) {
                 System.out.println("  No te quedan Caramelos.");
                 continue;
@@ -374,13 +379,19 @@ public class Main {
                 System.out.println("  Opcion no valida.");
                 continue;
             }
-
+            
             System.out.println("\n  --- Elige una criatura de tu equipo ---");
             for (int i = 0; i < equipo.getOcupados(); i++) {
                 Criatura c = equipo.obtenerCriatura(i);
                 if (c != null) {
+                    String hpTexto;
+                    if (c.getMaxPtsVida() > 0) {
+                        hpTexto = c.getPtsVida() + "/" + c.getMaxPtsVida();
+                    } else {
+                        hpTexto = "" + c.getPtsVida();
+                    }
                     System.out.println("  [" + (i + 1) + "] " + c.getNombre()
-                            + " | HP: " + c.getPtsVida()
+                            + " | HP: " + hpTexto
                             + " | Nv: " + c.getNivel()
                             + " | EXP: " + c.getExp());
                 }
@@ -407,9 +418,19 @@ public class Main {
             }
 
             if (op == 1) {
+                int maxHp = elegida.getMaxPtsVida();
+                int hpActual = elegida.getPtsVida();
+
+                if (maxHp > 0 && hpActual >= maxHp) {
+                    System.out.println("  " + elegida.getNombre() + " ya tiene la vida al maximo (" + hpActual + ").");
+                    continue;
+                }
+
                 jugador.setPociones(jugador.getPociones() - 1);
-                elegida.setPtsVida(elegida.getPtsVida() + 40);
-                System.out.println("  " + elegida.getNombre() + " recupero 40 HP (HP actual: " + elegida.getPtsVida() + ").");
+                int nuevaVida = (maxHp > 0) ? Math.min(maxHp, hpActual + 40) : (hpActual + 40);
+                elegida.setPtsVida(nuevaVida);
+                System.out.println("  " + elegida.getNombre() + " recupero vida (HP: "
+                        + elegida.getPtsVida() + (maxHp > 0 ? "/" + maxHp : "") + ").");
             } else {
                 jugador.setCaramelos(jugador.getCaramelos() - 1);
                 elegida.setExp(elegida.getExp() + 20);
@@ -423,7 +444,7 @@ public class Main {
         if (criatura instanceof Ponita) ((Ponita) criatura).subirNivel();
         else if (criatura instanceof Larpras) ((Larpras) criatura).subirNivel();
         else if (criatura instanceof Leefeon) ((Leefeon) criatura).subirNivel();
-        else if (criatura instanceof Pikaaaa) ((Pikaaaa) criatura).subirNivel();
+        else if (criatura instanceof Plika) ((Plika) criatura).subirNivel();
     }
 	
 	private static void menuEquipo(Jugador jugador, Scanner sc) {
@@ -436,8 +457,8 @@ public class Main {
 			equipo.mostrar();
             System.out.println("  ------------------------------------------");
             
-            if(jugador.getPokedex().estaVacia()) {
-            	System.out.println("  Captura primeramente un pokemon.");
+            if(jugador.getEnciclopedia().estaVacia()) {
+            	System.out.println("  Captura primeramente una criatura.");
             	return;
             }
             
@@ -460,13 +481,13 @@ public class Main {
 				if (equipo.estaLleno()) {
 					System.out.println("  El equipo ya esta lleno.");
 				} else {
-					verPokedex(jugador);
-					Criatura[] descubiertas = jugador.getPokedex().getCriaturasAtrapadas();
+					verEnciclopedia(jugador);
+					Criatura[] descubiertas = jugador.getEnciclopedia().getCriaturasAtrapadas();
 					System.out.print("  Numero de criatura: ");
 					if (sc.hasNextInt()) {
 						int pos = sc.nextInt() - 1;
 						sc.nextLine();
-						if (pos >= 0 && pos < jugador.getPokedex().contarCriaturas()) {
+						if (pos >= 0 && pos < jugador.getEnciclopedia().contarCriaturas()) {
 							Criatura criatura = descubiertas[pos];
 							
 							if (equipo.agregar(criatura)) {

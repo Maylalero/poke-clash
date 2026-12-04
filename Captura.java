@@ -1,4 +1,4 @@
-package pokeclash;
+package monsterCollector;
 
 import java.util.Scanner;
 
@@ -68,9 +68,9 @@ public class Captura {
         }
         System.out.println("¡Lanzaste una bola!");
 
-        boolean exito = bolaUsada.intentoCaptura(salvaje, jugador.getPokedex());
+        boolean exito = bolaUsada.intentoCaptura(salvaje, jugador.getEnciclopedia());
         if (exito) {
-            System.out.println("¡Genial! Atrapaste a " + salvaje.getNombre() + " y se guardo en tu Pokedex.");
+            System.out.println("¡Genial! Atrapaste a " + salvaje.getNombre() + " y se guardo en tu enciclopedia.");
 
             if (!jugador.getEquipo().estaLleno()) {
             	String respuesta = "";
@@ -164,7 +164,7 @@ public class Captura {
         } else if (especie == 2) {
             criatura = new Leefeon();
         } else {
-            criatura = new Pikaaaa();
+            criatura = new Plika();
         }
 
         int nivelExtra = (int) (Math.random() * 3);

@@ -1,4 +1,4 @@
-package Pokeclash;
+package monsterCollector;
 //objetos de pocion instantanea que se pueden usar para curar a las criaturas :sofia 
 public class PocionInstantanea {
 	private final String nombre;

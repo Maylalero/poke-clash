@@ -1,4 +1,4 @@
-package pokeclash;
+package monsterCollector;
 
 public interface InAgua {
 

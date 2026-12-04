@@ -1,4 +1,4 @@
-package pokeclash;
+package monsterCollector;
 
 import java.util.Random;
 
@@ -57,11 +57,11 @@ public class Ball {
 		return Math.random() < chancePorcentaje(salvaje);
 	}
 	
-	public boolean intentoCaptura(Criatura salvaje, Creaturedex pokedex) {
+	public boolean intentoCaptura(Criatura salvaje, EnciclopediaCriaturas enciclopedia) {
 		this.captura = false;
 		this.criaturaAtrapada = null;
 
-		if (salvaje == null || pokedex == null) {
+		if (salvaje == null || enciclopedia == null) {
 			return false;
 		}
 
@@ -69,7 +69,7 @@ public class Ball {
 		if (atrapado) {
 			this.captura = true;
 			this.criaturaAtrapada = salvaje;
-			pokedex.registrarCriatura(salvaje);
+			enciclopedia.registrarCriatura(salvaje);
 		}
 		return atrapado;
 	}

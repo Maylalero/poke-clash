@@ -1,4 +1,4 @@
-package Pokeclash;
+package monsterCollector;
 //mochila donde guardaran los objetos que se pueden usar para capturar criaturas y entrenarlas :sofia
 public class Mochila {
 	private final PocionInstantanea pocionInstantanea;

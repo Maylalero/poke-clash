@@ -1,4 +1,4 @@
-package pokeclash;
+package monsterCollector;
 
 import java.util.Random;
 import java.util.Scanner;
@@ -71,7 +71,7 @@ public class Combate {
             int mov2 = -1;
 
             if (acc1 == 2) {
-                Criatura n1 = cambiarPokemonCombate(jugador1, eq1, actual1);
+                Criatura n1 = cambiarCriaturaCombate(jugador1, eq1, actual1);
                 if (n1 != actual1) {
                     actual1 = n1;
                     ataques1 = sortearTresAtaques(actual1);
@@ -85,7 +85,7 @@ public class Combate {
             if (actual1 == null || actual2 == null) break;
 
             if (acc2 == 2) {
-                Criatura n2 = cambiarPokemonCombate(jugador2, eq2, actual2);
+                Criatura n2 = cambiarCriaturaCombate(jugador2, eq2, actual2);
                 if (n2 != actual2) {
                     actual2 = n2;
                     ataques2 = sortearTresAtaques(actual2);
@@ -185,7 +185,7 @@ public class Combate {
         while (true) {
             System.out.println("\nAccion para " + jugador.getNickname() + " (Frente: " + actual.getNombre() + "):");
             System.out.println("  [1] Atacar");
-            System.out.println("  [2] Cambiar Pokemon");
+            System.out.println("  [2] Cambiar criatura");
             System.out.println("  [3] Mochila");
             System.out.println("  [4] Rendirse");
             System.out.print("  Elige una opcion (1-4): ");
@@ -223,7 +223,7 @@ public class Combate {
         }
     }
 
-    private Criatura cambiarPokemonCombate(Jugador jugador, Equipo eq, Criatura actual) {
+    private Criatura cambiarCriaturaCombate(Jugador jugador, Equipo eq, Criatura actual) {
         int total = eq.getOcupados();
         int disponibles = 0;
         for (int i = 0; i < total; i++) {
@@ -231,11 +231,11 @@ public class Combate {
             if (c != null && c != actual && c.getPtsVida() > 0) disponibles++;
         }
         if (disponibles == 0) {
-            System.out.println("  No tienes otro Pokemon vivo para cambiar.");
+            System.out.println("  No tienes otra criatura viva para cambiar.");
             return actual;
         }
         while (true) {
-            System.out.println("\n  --- Elegir Pokemon (" + jugador.getNickname() + ") ---");
+            System.out.println("\n  --- Elegir criatura (" + jugador.getNickname() + ") ---");
             for (int i = 0; i < total; i++) {
                 Criatura c = eq.obtenerCriatura(i);
                 if (c != null) {
@@ -257,7 +257,7 @@ public class Combate {
             }
             Criatura elegida = eq.obtenerCriatura(idx);
             if (elegida == null || elegida.getPtsVida() <= 0 || elegida == actual) {
-                System.out.println("  No puedes elegir ese Pokemon.");
+                System.out.println("  No puedes elegir ese criatura.");
                 continue;
             }
             System.out.println("  ¡" + jugador.getNickname() + " saca a " + elegida.getNombre() + "!");
@@ -340,24 +340,24 @@ public class Combate {
     }
     
     private void otorgarRecompensas(Jugador ganador, Jugador perdedor) {
-        ganador.agregarPokebolas(5);
+        ganador.agregarBolas(5);
         ganador.setCaramelos(ganador.getCaramelos() + 5);
         ganador.setPociones(ganador.getPociones() + 1);
 
-        perdedor.agregarPokebolas(2);
+        perdedor.agregarBolas(2);
         perdedor.setCaramelos(perdedor.getCaramelos() + 1);
         perdedor.setPociones(perdedor.getPociones() + 4);
 
         System.out.println("\n  --- RECOMPENSAS ---");
-        System.out.println("  " + ganador.getNickname() + " (Ganador): +5 Pokebolas, +5 Caramelos, +1 Pocion Instantanea");
-        System.out.println("  " + perdedor.getNickname() + " (Perdedor): +2 Pokebolas, +1 Caramelo, +4 Pociones Instantaneas");
+        System.out.println("  " + ganador.getNickname() + " (Ganador): +5 bolas, +5 Caramelos, +1 Pocion Instantanea");
+        System.out.println("  " + perdedor.getNickname() + " (Perdedor): +2 bolas, +1 Caramelo, +4 Pociones Instantaneas");
     }
 
     private void invocarSubirNivel(Criatura criatura) {
         if (criatura instanceof Ponita) ((Ponita) criatura).subirNivel();
         else if (criatura instanceof Larpras) ((Larpras) criatura).subirNivel();
         else if (criatura instanceof Leefeon) ((Leefeon) criatura).subirNivel();
-        else if (criatura instanceof Pikaaaa) ((Pikaaaa) criatura).subirNivel();
+        else if (criatura instanceof Plika) ((Plika) criatura).subirNivel();
     }
 
     private String normalizarTipo(String tipo) {
